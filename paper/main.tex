@@ -1,0 +1,533 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={Complete Proof and Master Identity for Smith's EZ-Invariance Conjecture in the Permutation Pattern Poset},
+  pdfauthor={Lluis Eriksson}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\EZ}{\mathrm{EZ}}
+\newcommand{\NE}{\mathrm{NE}}
+\newcommand{\Ehat}{\widehat{E}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\std}{\operatorname{std}}
+
+\title{\textbf{Complete Proof and Master Identity for Smith's \texorpdfstring{$\EZ$}{EZ}-Invariance Conjecture in the Permutation Pattern Poset}}
+\author{Lluis Eriksson\\
+\small Independent Researcher (\texttt{editor@airr.science})}
+\date{December 19, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In his topological decomposition of the M\"obius function of the permutation pattern poset (Adv.\ Appl.\ Math.\ 91, 2017, 98-114; arXiv:1506.04406v3), Jason P.\ Smith defined the alternating covering sum $\EZ(\sigma,\pi)$ over equivalence classes of embeddings of $\sigma$ into $\pi$ modulo adjacencies, proved that $\EZ(\alpha\oplus\lambda^m,\alpha\oplus\lambda^n)=\EZ(\lambda^m,\lambda^n)=\EZ(\lambda^m\oplus\alpha,\lambda^n\oplus\alpha)$ when $[\alpha,\lambda]$ is a single interval, and conjectured that the left-prepend equality holds whenever $\alpha$ and $\lambda$ are indecomposable permutations with $\EZ(\alpha,\lambda)=0$.
+
+We prove this conjecture unconditionally for all indecomposable permutations $\alpha,\lambda$ and all integers $1\le m\le n$ (and separately verify the boundary cases $m=0<n$ and $m>n$), and we establish a stronger exact theory valid for \emph{arbitrary} integer values of $e=\EZ(\alpha,\lambda)$. Our main analytical results are: (1) a general hitting-set (Alexander) duality rewriting $\EZ$ as an alternating sum over hitting sets of embedding supports; (2) the exact base evaluation $\EZ(\lambda^m,\lambda^n)=B_{m,n}:=(-1)^{n-m+1}\binom{n-1}{m-1}$ for every indecomposable $\lambda$ with $|\lambda|\ge 2$ and all $1\le m\le n$; (3) the left-prepend and right-append master identity
+\[
+\EZ(\alpha\oplus\lambda^m,\alpha\oplus\lambda^n)
+= \EZ(\lambda^m\oplus\alpha,\lambda^n\oplus\alpha)
+= \sum_{k=0}^{n-m} e^k (-1)^{n-k-m+1}\binom{n-k-1}{m-1}
+\]
+for all indecomposable $\alpha,\lambda$ with $|\lambda|\ge 2$ and all $1\le m\le n$ (including $\alpha=\lambda$ via the hockey-stick identity), together with the sharpness equivalence showing that equality with $\EZ(\lambda^m,\lambda^n)$ holds if and only if $e=0$ (already forced at $n=m+1$, where the value is $m-e$); (4) the two-sided sandwich master identity
+\[
+\EZ(\alpha\oplus\lambda^m\oplus\beta,\alpha\oplus\lambda^n\oplus\beta)
+= \sum_{\substack{k,r\ge 0\\ k+r\le n-m}} e_L^k e_R^r (-1)^{n-k-r-m+1}\binom{n-k-r-1}{m-1}
+\]
+for all indecomposable $\alpha,\beta,\lambda$ with $|\lambda|\ge 2$, where $e_L=\EZ(\alpha,\lambda)$ and $e_R=\EZ(\beta,\lambda)$; and (5) exact Pascal recurrences and rational ordinary generating functions
+\[
+\sum_{n=m}^{\infty} E_{m,n}(e)\,t^n = \frac{-t^m}{(1-et)(1+t)^m},
+\qquad
+\sum_{n=m}^{\infty} S_{m,n}(e_L,e_R)\,t^n = \frac{-t^m}{(1-e_Lt)(1-e_Rt)(1+t)^m}.
+\]
+
+All theorems are proved analytically in full generality. As independent audit layers, we accompany the paper with (i) exact zero-float integer verification of finite instances, covering zero-$\EZ$ pairs, witness/non-example contrasts, and truncated power series identities in Python; (ii) a 60-digit \texttt{mpmath} numerical cross-check of the rational generating functions (not a proof); and (iii) a pure-\texttt{Init} Lean~4.36.0 formalization checking hitting-set duality, boundary-adjacency arithmetic, exact cube and block-state recurrences, closed forms, sharpness equivalences, the hockey-stick shift, sandwich symmetry, and generating-function coefficient identities.
+\end{abstract}
+
+\section{Introduction}
+
+Let $\mathcal{P}$ denote the poset of nonempty finite permutations ordered by classical pattern containment: writing a permutation $\pi=\pi_1\pi_2\cdots\pi_n$ of $[n]=\{1,\dots,n\}$ in one-line notation, we have $\sigma\le\pi$ if some subsequence $\pi_{i_1}\cdots\pi_{i_k}$ ($1\le i_1<\cdots<i_k\le n$) has the same relative order (standardization $\std(\pi_{i_1}\cdots\pi_{i_k})=\sigma$) as $\sigma$. The direct sum $\sigma\oplus\tau$ of permutations of lengths $a$ and $b$ is the permutation of length $a+b$ obtained by concatenating $\sigma$ with $\tau$ shifted up by $a$:
+\[
+(\sigma\oplus\tau)_i = \begin{cases}
+\sigma_i & \text{if } 1\le i\le a,\\
+a+\tau_{i-a} & \text{if } a+1\le i\le a+b.
+\end{cases}
+\]
+We write $\lambda^m$ for the $m$-fold direct sum $\lambda\oplus\cdots\oplus\lambda$ ($m\ge 1$), and $\lambda^0$ for the empty word when considering $m=0$ edge cases. A nonempty permutation $\tau$ of length $n$ is \emph{indecomposable} (sum-indecomposable) if it cannot be written as $\tau=\tau'\oplus\tau''$ with nonempty $\tau',\tau''$, equivalently if $\{\tau_1,\dots,\tau_k\}\neq [k]$ for every $1\le k<n$.
+
+In~\cite{Smith2017}, Jason P.\ Smith introduced a topological decomposition of intervals $[\sigma,\pi]$ in $\mathcal{P}$ based on adjacencies. An \emph{adjacency} of $\pi$ is a maximal contiguous sequence of consecutively valued increasing or decreasing letters in consecutive positions (so its values differ consecutively by $+1$ or by $-1$). Note that every letter of $\pi$ belongs to a unique adjacency, and singleton letters form adjacencies of length $1$. The \emph{tail} of an adjacency consists of all its letters except the first. A \emph{normal embedding} of $\sigma$ in $\pi$ is an occurrence (represented as a length-$n$ sequence $\eta$ obtained from $\pi$ by replacing unselected letters by $0$) whose nonzero entries include the tails of all adjacencies of $\pi$; their count is denoted $\NE(\sigma,\pi)$.
+
+Let $E^{\sigma,\pi}$ be the set of all embeddings of $\sigma$ into $\pi$. Define an equivalence relation $\sim$ on $E^{\sigma,\pi}$ by setting $\eta\sim\psi$ if the only differences between $\eta$ and $\psi$ occur within adjacencies of $\pi$ (equivalently, $\eta$ and $\psi$ select the same number of entries from every adjacency of $\pi$). Let $\Ehat^{\sigma,\pi}$ consist of the rightmost representative of each equivalence class of $E^{\sigma,\pi}/{\sim}$, meaning that within each adjacency of $\pi$, the selected entries form a suffix of that adjacency. (Because every adjacency is strictly monotone with consecutive values, selecting a suffix inside each adjacency does not change the relative order of the chosen entries.)
+
+For $\eta\in\Ehat^{\sigma,\pi}$, let $Z(\eta)=\{i\in [n]:\eta_i=0\}$ be its zero set and $\supp(\eta)=[n]\setminus Z(\eta)=\{i\in [n]:\eta_i\neq 0\}$ its support. Smith defines
+\[
+\EZ^{\sigma,\pi}
+= \Bigl\{S\subseteq\Ehat^{\sigma,\pi} : \bigcap_{\eta\in S} Z(\eta)=\emptyset\Bigr\}
+= \Bigl\{S\subseteq\Ehat^{\sigma,\pi} : \bigcup_{\eta\in S}\supp(\eta)=[n]\Bigr\},
+\]
+and the alternating sum
+\[
+\EZ(\sigma,\pi) = \sum_{S\in\EZ^{\sigma,\pi}} (-1)^{|S|}.
+\]
+(Note that distinct elements of $\Ehat^{\sigma,\pi}$ have distinct supports, since specifying the selected indices of $\pi$ uniquely determines the embedding. When $\sigma\not\le\pi$, $\Ehat^{\sigma,\pi}=\emptyset$ and since $n=|\pi|\ge 1$ the empty set does not cover $[n]$, so $\EZ(\sigma,\pi)=0$. When $\sigma=\pi$, $\Ehat^{\pi,\pi}=\{\pi\}$ has support $[n]$, so $\EZ(\pi,\pi)=-1$.)
+
+Smith's main theorem~\cite[Theorem~1.1]{Smith2017} expresses the M\"obius function of $[\sigma,\pi]$ as
+\begin{equation}\label{eq:smith-main}
+\mu(\sigma,\pi) = (-1)^{|\pi|-|\sigma|}\NE(\sigma,\pi) + \sum_{\tau\in[\sigma,\pi)} \mu(\sigma,\tau)\,\EZ(\tau,\pi).
+\end{equation}
+In his closing section~\cite[Proposition~4.2 and final Conjecture]{Smith2017} (arXiv:1506.04406v3, Proposition~\texttt{prop:prepend2} and the concluding Conjecture), Smith proved that if $\alpha$ and $\lambda$ are indecomposable permutations such that $[\alpha,\lambda]$ is a single interval, then $\EZ(\alpha\oplus\lambda^m,\alpha\oplus\lambda^n)=\EZ(\lambda^m,\lambda^n)=\EZ(\lambda^m\oplus\alpha,\lambda^n\oplus\alpha)$. Noting that single intervals satisfy $\EZ(\alpha,\lambda)=0$, he conjectured the following generalization.
+
+\begin{quote}
+\textbf{Conjecture (Smith, 2015/2017 \cite{Smith2017}).}
+\emph{Consider a pair of indecomposable permutations $\alpha$ and $\lambda$ such that $\EZ(\alpha,\lambda)=0$. Then}
+\[
+\EZ(\alpha\oplus\lambda^m,\alpha\oplus\lambda^n) = \EZ(\lambda^m,\lambda^n).
+\]
+\end{quote}
+
+We prove this conjecture completely and unconditionally, and in fact determine $\EZ(\alpha\oplus\lambda^m,\alpha\oplus\lambda^n)$, $\EZ(\lambda^m\oplus\alpha,\lambda^n\oplus\alpha)$, and $\EZ(\alpha\oplus\lambda^m\oplus\beta,\alpha\oplus\lambda^n\oplus\beta)$ in exact closed form for \emph{all} values of $e_L=\EZ(\alpha,\lambda)$ and $e_R=\EZ(\beta,\lambda)$.
+
+\begin{remark}[Scope of the conjecture parameters]
+In the permutation poset $\mathcal{P}$, permutations are nonempty and $\EZ(\sigma,\pi)$ is defined on pairs with $|\pi|\ge 1$. For $m>n\ge 0$, both sides vanish because neither pattern embeds in the other. For $m=0$ and $n\ge 1$, the empty permutation is absent from $\mathcal{P}$, while $\EZ(\alpha,\alpha\oplus\lambda^n)=-e^n$ (Proposition~\ref{prop:m0}), which equals $0$ whenever $e=0$. For $m=n=0$, $\EZ(\alpha,\alpha)=-1$ while $\EZ(\emptyset,\emptyset)$ is not a pair of nonempty permutations. Accordingly, our main theorems treat all integers $1\le m\le n$.
+\end{remark}
+
+\section{Hitting-Set Duality for \texorpdfstring{$\EZ$}{EZ}}
+
+The single conceptual device driving all our proofs is a finite inclusion-exclusion duality that converts the alternating sum over \emph{covering} subfamilies into an alternating sum over \emph{hitting sets}. In topological terms this reflects Alexander duality between the non-covering complex on $\Ehat^{\sigma,\pi}$ and the non-hitting complex on $[n]$, though the algebraic proof takes only three lines.
+
+\begin{theorem}[Hitting-Set Duality]\label{thm:duality}
+Let $U$ be a finite set and let $\mathcal{F}$ be a finite family of subsets of $U$ (possibly containing $\emptyset$, or itself empty). Then
+\begin{equation}\label{eq:duality}
+\sum_{\substack{S\subseteq\mathcal{F}\\ \bigcup_{A\in S} A = U}} (-1)^{|S|}
+\;=\;
+\sum_{\substack{z\subseteq U\\ \forall A\in\mathcal{F},\; z\cap A\neq\emptyset}} (-1)^{|z|}.
+\end{equation}
+In particular, for any permutations $\sigma,\pi$ with $|\pi|=n\ge 1$,
+\begin{equation}\label{eq:ez-dual}
+\EZ(\sigma,\pi)
+= \sum_{\substack{z\subseteq [n]\\ \forall \eta\in\Ehat^{\sigma,\pi},\; z\cap\supp(\eta)\neq\emptyset}} (-1)^{|z|}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Recall that for any finite set $D$, $\sum_{z\subseteq D}(-1)^{|z|}=\mathbf{1}[D=\emptyset]$ (with $0$-element set giving $(-1)^0=1$, and pairing subsets with and without a fixed element cancelling when $D\neq\emptyset$). Applying this identity to $D=U\setminus\bigcup_{A\in S} A$ and interchanging the order of summation gives
+\begin{align*}
+\sum_{\substack{S\subseteq\mathcal{F}\\ \bigcup_{A\in S} A = U}} (-1)^{|S|}
+&= \sum_{S\subseteq\mathcal{F}} (-1)^{|S|} \sum_{z\subseteq U\setminus\bigcup_{A\in S} A} (-1)^{|z|}\\
+&= \sum_{z\subseteq U} (-1)^{|z|} \sum_{\substack{S\subseteq\mathcal{F}\\ \forall A\in S,\; z\cap A=\emptyset}} (-1)^{|S|}.
+\end{align*}
+For a fixed $z\subseteq U$, the inner sum runs over all subsets of $\mathcal{F}_z:=\{A\in\mathcal{F}:z\cap A=\emptyset\}$, so it equals $\mathbf{1}[\mathcal{F}_z=\emptyset]=\mathbf{1}[\forall A\in\mathcal{F},\,z\cap A\neq\emptyset]$. This yields~\eqref{eq:duality}. Equation~\eqref{eq:ez-dual} follows by taking $U=[n]$ and $\mathcal{F}=\{\supp(\eta):\eta\in\Ehat^{\sigma,\pi}\}$, which is in bijection with $\Ehat^{\sigma,\pi}$.
+\end{proof}
+
+Notice that~\eqref{eq:ez-dual} holds uniformly even when $\Ehat^{\sigma,\pi}=\emptyset$: every $z\subseteq [n]$ hits $\emptyset$ vacuously, so the right-hand side equals $\sum_{z\subseteq [n]}(-1)^{|z|}=0$ for all $n\ge 1$, matching $\EZ(\sigma,\pi)=0$.
+
+\section{Adjacency Additivity and Block Decomposition}
+
+To apply Theorem~\ref{thm:duality} to direct sums of indecomposable permutations, we verify that direct sums create no new adjacencies and force every embedding to respect the component decomposition.
+
+\begin{lemma}[No boundary adjacencies]\label{lem:no-adj}
+Let $A$ and $B$ be nonempty indecomposable permutations of lengths $a$ and $b$. In $A\oplus B$, the last entry of the $A$-block and the first entry of the shifted $B$-block form an adjacency step if and only if $A=B=1$.
+\end{lemma}
+
+\begin{proof}
+The two boundary values are $(A\oplus B)_a=A_a\in [a]$ and $(A\oplus B)_{a+1}=a+B_1$ with $B_1\in [b]$. Their difference satisfies
+\[
+(a+B_1) - A_a = (a - A_a) + B_1 \ge 0 + 1 = 1,
+\]
+so $|(a+B_1)-A_a|=1$ holds if and only if $A_a=a$ and $B_1=1$. If $a\ge 2$ and $A_a=a$, then $\{A_1,\dots,A_{a-1}\}=[a-1]$, contradicting indecomposability of $A$; thus $A_a=a$ forces $A=1$. Similarly, if $b\ge 2$ and $B_1=1$, then $\{B_1\}=[1]$, contradicting indecomposability of $B$; thus $B_1=1$ forces $B=1$.
+\end{proof}
+
+Consequently, whenever $P=P_0\oplus P_1\oplus\cdots\oplus P_s$ is a direct sum of nonempty indecomposable permutations with no two consecutive components both equal to $1$, the adjacency decomposition of $P$ is the exact concatenation of the adjacency decompositions of $P_0,P_1,\dots,P_s$.
+
+\begin{lemma}[Block containment of indecomposable embeddings]\label{lem:block-contain}
+Let $\tau$ be a nonempty indecomposable permutation and let $P=P_0\oplus P_1\oplus\cdots\oplus P_s$ be a direct sum of nonempty permutations. Every embedding $\eta\in E^{\tau,P}$ has its support contained entirely inside a single component $P_j$.
+\end{lemma}
+
+\begin{proof}
+Let $I_j$ denote the position interval of component $P_j$ in $P$, and let $j_0$ be the smallest index such that $I_{j_0}\cap\supp(\eta)\neq\emptyset$. Suppose for contradiction that $\supp(\eta)$ also meets some $I_j$ with $j>j_0$. Set $r=|I_{j_0}\cap\supp(\eta)|$, so $1\le r<|\tau|$. Every position in $I_{j_0}\cap\supp(\eta)$ is strictly smaller than every position in $\supp(\eta)\setminus I_{j_0}$, and by definition of direct sum every value of $P$ at a position in $I_{j_0}$ is strictly smaller than every value of $P$ at a position in $I_j$ for $j>j_0$. Hence the standardization $\tau=\std(\eta)$ satisfies $\{\tau_1,\dots,\tau_r\}=[r]$, contradicting indecomposability of $\tau$.
+\end{proof}
+
+\begin{proposition}[Exact structure of $\Ehat$ for one- and two-sided sums]\label{prop:ehat-decomp}
+Let $\alpha,\beta,\lambda$ be nonempty indecomposable permutations with $|\lambda|\ge 2$.
+\begin{enumerate}
+\item[(a)] For all $1\le m\le n$, $\Ehat^{\lambda^m,\lambda^n}$ is in bijection with the $\binom{n}{m}$ strictly increasing tuples $1\le g_1<\cdots<g_m\le n$; the corresponding embedding has support $\bigcup_{i=1}^m I_{g_i}$ (selecting every letter of $\lambda_{g_i}$).
+\item[(b)] Assume $\alpha\neq\lambda$ and let $1\le m\le n$. Writing $\pi=\alpha\oplus\lambda^n=\pi_0\oplus\pi_1\oplus\cdots\oplus\pi_n$ ($\pi_0=\alpha$, $\pi_j=\lambda$ for $1\le j\le n$) with block intervals $I_0,I_1,\dots,I_n$, the set $\Ehat^{\alpha\oplus\lambda^m,\alpha\oplus\lambda^n}$ is in bijection with triples $(g_0,\psi,\mathbf{g})$ where:
+\begin{itemize}
+\item $\mathbf{g}=(g_1,\dots,g_m)$ satisfies $1\le g_1<\cdots<g_m\le n$,
+\item $g_0$ satisfies $0\le g_0<g_1$,
+\item $\psi=\pi_0$ (unique full support $I_0$) if $g_0=0$, and $\psi\in\Ehat^{\alpha,\lambda}$ (placed inside block $I_{g_0}$) if $1\le g_0<g_1$.
+\end{itemize}
+The support of the embedding is $\supp(\psi)\cup\bigcup_{i=1}^m I_{g_i}$. The mirror statement holds for $\Ehat^{\lambda^m\oplus\alpha,\lambda^n\oplus\alpha}$ with $\pi=\pi_1\oplus\cdots\oplus\pi_n\oplus\pi_{n+1}$ ($\pi_{n+1}=\alpha$), $g_m<g_{m+1}\le n+1$, and $\psi\in\Ehat^{\alpha,\lambda}$ placed inside $I_{g_{m+1}}$ when $g_{m+1}\le n$.
+\item[(c)] Assume $\alpha\neq\lambda$ and $\beta\neq\lambda$, and let $1\le m\le n$. Writing $\pi=\alpha\oplus\lambda^n\oplus\beta=\pi_0\oplus\pi_1\oplus\cdots\oplus\pi_n\oplus\pi_{n+1}$, the set $\Ehat^{\alpha\oplus\lambda^m\oplus\beta,\alpha\oplus\lambda^n\oplus\beta}$ is in bijection with tuples $(g_0,\psi_L,\mathbf{g},g_{m+1},\psi_R)$ where $1\le g_1<\cdots<g_m\le n$, $0\le g_0<g_1$, $g_m<g_{m+1}\le n+1$, $\psi_L$ is $\pi_0$ if $g_0=0$ or an element of $\Ehat^{\alpha,\lambda}$ inside $I_{g_0}$ if $g_0\ge 1$, and $\psi_R$ is $\pi_{n+1}$ if $g_{m+1}=n+1$ or an element of $\Ehat^{\beta,\lambda}$ inside $I_{g_{m+1}}$ if $g_{m+1}\le n$. Its support is $\supp(\psi_L)\cup\bigcup_{i=1}^m I_{g_i}\cup\supp(\psi_R)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Since $|\lambda|\ge 2$, no two consecutive components in any of $\lambda^n$, $\alpha\oplus\lambda^n$, $\lambda^n\oplus\alpha$, or $\alpha\oplus\lambda^n\oplus\beta$ are both equal to $1$. By Lemma~\ref{lem:no-adj}, the adjacency decomposition of $\pi$ splits cleanly across the component intervals $I_j$.
+
+We prove (c); parts (a) and (b) follow by omitting the outer components (and dropping the corresponding index conditions). Let $\sigma=\sigma_0\oplus\sigma_1\oplus\cdots\oplus\sigma_m\oplus\sigma_{m+1}$ with $\sigma_0=\alpha$, $\sigma_{m+1}=\beta$, and $\sigma_1=\cdots=\sigma_m=\lambda$. By Lemma~\ref{lem:block-contain}, every embedding $\eta\in E^{\sigma,\pi}$ sends each $\sigma_i$ into a unique component $\pi_{g_i}$ with $0\le g_0\le g_1\le\cdots\le g_m\le g_{m+1}\le n+1$.
+
+We claim that the inequalities are strict: $g_i<g_{i+1}$ for all $0\le i\le m$. Suppose $g_i=g_{i+1}=j$ for some $i$. If $1\le i\le m-1$ and $j\in [n]$, then $\lambda\oplus\lambda$ embeds in $\lambda$, impossible since $2|\lambda|>|\lambda|$. If $1\le i\le m-1$ and $j=0$, then $g_0\le g_1=0$ forces $g_0=g_1=g_2=0$, so $\alpha\oplus\lambda\oplus\lambda$ embeds in $\alpha$, impossible by length. Symmetrically $j=n+1$ is impossible. If $i=0$ and $j=0$, then $\alpha\oplus\lambda$ embeds in $\alpha$; if $i=0$ and $j\in [n]$, then $\alpha\oplus\lambda$ embeds in $\lambda$; if $i=0$ and $j=n+1$, then $g_0=\cdots=g_{m+1}=n+1$ so $\alpha\oplus\lambda^m\oplus\beta$ embeds in $\beta$. All fail by comparing lengths since $\alpha,\beta,\lambda$ are nonempty. The case $i=m$ is symmetric.
+
+Hence $0\le g_0<g_1<\cdots<g_m<g_{m+1}\le n+1$. Because $g_0\ge 0$ and $g_{m+1}\le n+1$, we necessarily have $1\le g_1<\cdots<g_m\le n$. For each $1\le i\le m$, $|\sigma_i|=|\lambda|=|\pi_{g_i}|$, so $\eta$ selects all of $I_{g_i}$. Likewise, if $g_0=0$ then $\eta$ selects all of $I_0$, and if $g_{m+1}=n+1$ then $\eta$ selects all of $I_{n+1}$. If $g_0\in [n]$ (respectively, $g_{m+1}\in [n]$), then $\eta|_{\sigma_0}\in E^{\alpha,\lambda}$ inside $I_{g_0}$ (respectively, $\eta|_{\sigma_{m+1}}\in E^{\beta,\lambda}$ inside $I_{g_{m+1}}$). Note that when $|\alpha|=|\lambda|$, since $\alpha\neq\lambda$ we have $E^{\alpha,\lambda}=\emptyset$, so $g_0=0$ is forced; when $|\alpha|>|\lambda|$, $E^{\alpha,\lambda}=\emptyset$ likewise forces $g_0=0$; and when $|\alpha|<|\lambda|$, $|\alpha|\neq |\lambda|$ uniquely distinguishes the block $I_{g_0}$ from the $|\lambda|$-element blocks $I_{g_1},\dots,I_{g_m}$ and the strictly later block $I_{g_{m+1}}$ (if $g_{m+1}\in [n]$). The same holds symmetrically for $g_{m+1}$.
+
+Because every adjacency lies entirely within a single component $I_j$, the number of selected letters inside each component $I_j$ is invariant under $\sim$. Therefore two embeddings $\eta,\eta'\in E^{\sigma,\pi}$ satisfy $\eta\sim\eta'$ if and only if they share the same tuple $(g_0,g_1,\dots,g_m,g_{m+1})$ and their restrictions inside $I_{g_0}$ (when $g_0\ge 1$) and $I_{g_{m+1}}$ (when $g_{m+1}\le n$) are equivalent modulo adjacencies of $\lambda$. Choosing the rightmost representative in each adjacency of $\pi$ therefore corresponds precisely to selecting $\psi_L\in\Ehat^{\alpha,\lambda}$ inside $I_{g_0}$ (when $g_0\ge 1$) and $\psi_R\in\Ehat^{\beta,\lambda}$ inside $I_{g_{m+1}}$ (when $g_{m+1}\le n$). This establishes the stated bijection and support formula.
+\end{proof}
+
+\section{Main Results and Complete Proofs}
+
+Define the integer arrays
+\begin{align}
+B_{m,n} &:= \begin{cases}
+(-1)^{n-m+1}\binom{n-1}{m-1} & \text{if } 1\le m\le n,\\
+0 & \text{otherwise},
+\end{cases} \label{eq:def-B}\\
+E_{m,n}(e) &:= \sum_{k=0}^{n-m} e^k B_{m,n-k}
+= \sum_{k=0}^{n-m} e^k (-1)^{n-k-m+1}\binom{n-k-1}{m-1}
+\quad (1\le m\le n,\; e\in\mathbb{Z}), \label{eq:def-E}\\
+S_{m,n}(e_L,e_R) &:= \sum_{\substack{k,r\ge 0\\ k+r\le n-m}} e_L^k e_R^r B_{m,n-k-r}
+= \sum_{k=0}^{n-m} e_L^k E_{m,n-k}(e_R)
+\quad (1\le m\le n,\; e_L,e_R\in\mathbb{Z}), \label{eq:def-S}
+\end{align}
+with $E_{m,n}(e)=S_{m,n}(e_L,e_R)=0$ for $n<m$.
+
+\subsection{Base Evaluation for \texorpdfstring{$\lambda^m\le\lambda^n$}{lambda-m <= lambda-n}}
+
+\begin{theorem}[Exact base formula]\label{thm:base}
+For every nonempty indecomposable permutation $\lambda$ with $|\lambda|\ge 2$ and all integers $1\le m\le n$,
+\[
+\EZ(\lambda^m,\lambda^n) = B_{m,n} = (-1)^{n-m+1}\binom{n-1}{m-1}.
+\]
+\end{theorem}
+
+\begin{proof}
+Partition any subset $z\subseteq [n|\lambda|]$ as $z=z_1\sqcup\cdots\sqcup z_n$ with $z_j\subseteq I_j$. By Proposition~\ref{prop:ehat-decomp}(a) and Theorem~\ref{thm:duality}, $z$ hits every $\eta\in\Ehat^{\lambda^m,\lambda^n}$ if and only if for every $m$-element subset $\{g_1,\dots,g_m\}\subseteq [n]$, at least one $z_{g_i}$ is nonempty; equivalently, at most $m-1$ of the sets $z_1,\dots,z_n$ are empty, i.e., at least $n-m+1$ are nonempty.
+
+For each block $I_j$ (nonempty since $|\lambda|\ge 2$), the empty subset contributes $(-1)^0=+1$, while the sum over all nonempty subsets $z_j\subseteq I_j$ is
+\[
+\sum_{\emptyset\neq z_j\subseteq I_j} (-1)^{|z_j|}
+= \underbrace{\sum_{z_j\subseteq I_j}(-1)^{|z_j|}}_{=0} - (-1)^0 = -1.
+\]
+Summing over the number $r$ of nonempty blocks yields
+\[
+\EZ(\lambda^m,\lambda^n) = \sum_{r=n-m+1}^{n} \binom{n}{r} (-1)^r.
+\]
+Let $C(n,m)$ denote this sum (extended to $m\ge 1$, $n\ge 0$, where $C(0,m)=1$ for $m\ge 1$ and $C(n,0)=0$). Splitting on whether the last block is empty ($+1$, leaving at most $m-2$ empties) or nonempty ($-1$, leaving at most $m-1$ empties) gives $C(n+1,m)=C(n,m-1)-C(n,m)$. Since $B_{m,n}$ satisfies the same recurrence by Pascal's identity:
+\begin{align*}
+B_{m+1,n+1}
+&= (-1)^{n-m+1}\binom{n}{m}
+= (-1)^{n-m+1}\Bigl(\binom{n-1}{m-1}+\binom{n-1}{m}\Bigr)\\
+&= (-1)^{n-m+1}\binom{n-1}{m-1} - (-1)^{n-m}\binom{n-1}{m}
+= B_{m,n} - B_{m+1,n}
+\end{align*}
+for $1\le m<n$, together with the boundary cases $C(n,1)=\binom{n}{n}(-1)^n=(-1)^n=B_{1,n}$ and $C(n,n)=\sum_{r=1}^n\binom{n}{r}(-1)^r=(1-1)^n-1=-1=B_{n,n}$ for all $n\ge 1$, induction on $n$ proves $C(n,m)=B_{m,n}$ for all $1\le m\le n$. (This exact binomial induction is also machine-checked as \texttt{baseCubeSum\_eq\_B} in \texttt{lean/SmithEZ.lean}.)
+\end{proof}
+
+\subsection{Left-Prepend and Right-Append Master Identity and Proof of Smith's Conjecture}
+
+\begin{theorem}[Left-prepend and right-append master identity]\label{thm:master}
+Let $\alpha$ and $\lambda$ be nonempty indecomposable permutations with $|\lambda|\ge 2$, and set $e:=\EZ(\alpha,\lambda)\in\mathbb{Z}$. For all integers $1\le m\le n$,
+\begin{equation}\label{eq:master}
+\EZ(\alpha\oplus\lambda^m,\alpha\oplus\lambda^n)
+= \EZ(\lambda^m\oplus\alpha,\lambda^n\oplus\alpha)
+= E_{m,n}(e)
+= \sum_{k=0}^{n-m} e^k (-1)^{n-k-m+1}\binom{n-k-1}{m-1}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+We first treat $\alpha\neq\lambda$ and the left-prepend case $\alpha\oplus\lambda^m\le\alpha\oplus\lambda^n$. Write $\pi=\pi_0\oplus\pi_1\oplus\cdots\oplus\pi_n$ with $\pi_0=\alpha$ and $\pi_j=\lambda$ for $1\le j\le n$, and partition $z\subseteq [|\pi|]$ as $z=z_0\sqcup z_1\sqcup\cdots\sqcup z_n$ with $z_j\subseteq I_j$. For each $j\in [n]$, say that $z_j$ \emph{hits $\mathcal{L}$} if $z_j\cap\supp(\psi)\neq\emptyset$ for every $\psi\in\Ehat^{\alpha,\lambda}$ placed inside $I_j$. Notice that by Theorem~\ref{thm:duality} (applied to $\alpha$ inside $\lambda$),
+\begin{equation}\label{eq:block-weights}
+\sum_{\substack{z_j\subseteq I_j\\ z_j\text{ hits }\mathcal{L}}} (-1)^{|z_j|} = e,
+\qquad
+\sum_{\substack{z_j\subseteq I_j\\ z_j\text{ does not hit }\mathcal{L}}} (-1)^{|z_j|}
+= \underbrace{\sum_{z_j\subseteq I_j}(-1)^{|z_j|}}_{=0} - e = -e.
+\end{equation}
+By Proposition~\ref{prop:ehat-decomp}(b) and Theorem~\ref{thm:duality}, $z$ hits every embedding in $\Ehat^{\alpha\oplus\lambda^m,\alpha\oplus\lambda^n}$ if and only if for every strictly increasing $\mathbf{g}=(g_1,\dots,g_m)$ in $[n]$,
+\begin{equation}\label{eq:hit-cond-left}
+\Bigl(\exists i\in [m],\; z_{g_i}\neq\emptyset\Bigr)
+\quad\text{or}\quad
+\Bigl(z_0\neq\emptyset \;\text{ and }\; \forall j\in\{1,\dots,g_1-1\},\; z_j\text{ hits }\mathcal{L}\Bigr).
+\end{equation}
+We partition all valid $z$ according to whether $z_0=\emptyset$ or $z_0\neq\emptyset$.
+
+\emph{Case 1: $z_0=\emptyset$.} The second disjunct of~\eqref{eq:hit-cond-left} is always false, so $(z_1,\dots,z_n)$ must hit every $m$-tuple $\mathbf{g}$ in $[n]$. Since $(-1)^{|z_0|}=1$, Theorem~\ref{thm:base} gives the exact contribution $B_{m,n}$.
+
+\emph{Case 2: $z_0\neq\emptyset$.} Since $|I_0|=|\alpha|\ge 1$, summing $(-1)^{|z_0|}$ over all nonempty $z_0\subseteq I_0$ produces the factor $-1$. For each remaining tuple $(z_1,\dots,z_n)$, define
+\[
+k(z) := \begin{cases}
+\min\{j\in [n] : z_j\text{ does not hit }\mathcal{L}\} & \text{if some } j\in [n]\text{ fails to hit }\mathcal{L},\\
+n+1 & \text{if every } j\in [n]\text{ hits }\mathcal{L}.
+\end{cases}
+\]
+We split Case~2 by the value of $k=k(z)\in\{1,\dots,n+1\}$:
+\begin{itemize}
+\item If $1\le k\le n-m$: For any $\mathbf{g}$ with $g_1\le k$, every $j\in\{1,\dots,g_1-1\}$ satisfies $j\le k-1$ and hence hits $\mathcal{L}$, so~\eqref{eq:hit-cond-left} holds automatically. For any $\mathbf{g}$ with $g_1\ge k+1$, we have $k\in\{1,\dots,g_1-1\}$ and $z_k$ does not hit $\mathcal{L}$, so the second disjunct fails and $(z_{k+1},\dots,z_n)$ must hit $\mathbf{g}$. Thus the constraint decouples completely across $\{1,\dots,k-1\}$, $\{k\}$, and $\{k+1,\dots,n\}$: the first $k-1$ blocks each hit $\mathcal{L}$ (factor $e^{k-1}$), block $k$ does not hit $\mathcal{L}$ (factor $-e$), and the remaining $n-k$ blocks satisfy the base $m$-tuple hitting condition (factor $B_{m,n-k}$ by Theorem~\ref{thm:base}). Including the factor $-1$ from $z_0\neq\emptyset$, the contribution is
+\[
+(-1)\cdot e^{k-1}\cdot (-e)\cdot B_{m,n-k} = e^k B_{m,n-k}.
+\]
+\item If $n-m+1\le k\le n$: Then there is no $m$-tuple $\mathbf{g}$ in $[n]$ with $g_1\ge k+1$ (since $n-k<m$), so condition~\eqref{eq:hit-cond-left} holds automatically for all $(z_{k+1},\dots,z_n)$. If $k<n$, the block $z_n$ is completely unconstrained and contributes $\sum_{z_n\subseteq I_n}(-1)^{|z_n|}=0$. If $k=n$, the blocks $z_1,\dots,z_{n-1}$ hit $\mathcal{L}$ and $z_n$ fails to hit $\mathcal{L}$, contributing $(-1)\cdot e^{n-1}\cdot(-e)=e^n$.
+\item If $k=n+1$: Every $z_j$ ($j\in [n]$) hits $\mathcal{L}$, so~\eqref{eq:hit-cond-left} holds vacuously; including the factor $-1$ from $z_0\neq\emptyset$, this contributes $-e^n$.
+\end{itemize}
+The two boundary terms $k=n$ and $k=n+1$ cancel identically ($e^n-e^n=0$). Summing Case~1 and Case~2 gives
+\[
+\EZ(\alpha\oplus\lambda^m,\alpha\oplus\lambda^n) = B_{m,n} + \sum_{k=1}^{n-m} e^k B_{m,n-k} = E_{m,n}(e).
+\]
+Notice that when $E^{\alpha,\lambda}=\emptyset$ (for instance when $|\alpha|\ge |\lambda|$ with $\alpha\neq\lambda$), every $z_j$ vacuously hits $\mathcal{L}$, so $e=0$ and only $k=n+1$ is nonempty, giving $-0^n=0$ (since $n\ge 1$), which agrees with $E_{m,n}(0)=B_{m,n}$.
+
+The right-append case $\lambda^m\oplus\alpha\le\lambda^n\oplus\alpha$ is completely symmetric: partition by $z_{n+1}=\emptyset$ versus $z_{n+1}\neq\emptyset$, and in the latter case let $r(z)=n+1-\max\{j\in [n]:z_j\text{ does not hit }\mathcal{L}\}$ (or $n+1$ if all $j$ hit $\mathcal{L}$). Note that because the adjacencies split across blocks (Lemma~\ref{lem:no-adj}), reversing the order of block indices preserves the exact same family $\Ehat^{\alpha,\lambda}$ inside each $\lambda$-block, so the identical sum $E_{m,n}(e)$ results.
+
+Finally, suppose $\alpha=\lambda$ (still with $|\lambda|\ge 2$). Then $\EZ(\lambda,\lambda)=-1$, so $e=-1$. On the left, $\EZ(\lambda\oplus\lambda^m,\lambda\oplus\lambda^n)=\EZ(\lambda^{m+1},\lambda^{n+1})=B_{m+1,n+1}=(-1)^{n-m+1}\binom{n}{m}$ by Theorem~\ref{thm:base}. On the right, substituting $e=-1$ into~\eqref{eq:def-E} and applying the hockey-stick identity gives
+\begin{align*}
+E_{m,n}(-1)
+&= \sum_{k=0}^{n-m} (-1)^k (-1)^{n-k-m+1}\binom{n-k-1}{m-1}\\
+&= (-1)^{n-m+1}\sum_{j=m-1}^{n-1}\binom{j}{m-1}
+= (-1)^{n-m+1}\binom{n}{m}
+= B_{m+1,n+1}.
+\end{align*}
+Thus~\eqref{eq:master} holds for all indecomposable $\alpha,\lambda$ with $|\lambda|\ge 2$, including $\alpha=\lambda$.
+\end{proof}
+
+\begin{corollary}[Complete resolution and sharpness of Smith's Conjecture]\label{cor:smith}
+Let $\alpha$ and $\lambda$ be nonempty indecomposable permutations.
+\begin{enumerate}
+\item[(a)] If $\EZ(\alpha,\lambda)=0$, then for all integers $1\le m\le n$,
+\[
+\EZ(\alpha\oplus\lambda^m,\alpha\oplus\lambda^n)
+= \EZ(\lambda^m\oplus\alpha,\lambda^n\oplus\alpha)
+= \EZ(\lambda^m,\lambda^n).
+\]
+Moreover, if $m>n\ge 0$ then all three quantities equal $0$; and if $m=0<n$ then $\EZ(\alpha,\alpha\oplus\lambda^n)=\EZ(\alpha,\lambda^n\oplus\alpha)=0$.
+\item[(b)] Conversely, for any nonempty indecomposable $\alpha,\lambda$ with $|\lambda|\ge 2$ and any $m\ge 1$,
+\[
+\EZ(\alpha\oplus\lambda^m,\alpha\oplus\lambda^{m+1}) = m - \EZ(\alpha,\lambda),
+\]
+so equality with $\EZ(\lambda^m,\lambda^{m+1})=m$ holds (even at a single pair $(m,m+1)$) if and only if $\EZ(\alpha,\lambda)=0$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+For (a), if $|\lambda|\ge 2$, Theorem~\ref{thm:master} with $e=0$ gives $E_{m,n}(0)=B_{m,n}=\EZ(\lambda^m,\lambda^n)$ for all $1\le m\le n$. If $|\lambda|=1$ (i.e., $\lambda=1$), then $\EZ(\alpha,1)=0$ forces $\alpha\neq 1$ (since $\EZ(1,1)=-1$), so $|\alpha|\ge 2$. By Lemma~\ref{lem:no-adj} and Lemma~\ref{lem:block-contain}, the unique adjacency boundary separates $\alpha$ from the single increasing adjacency $1^n$, and $\alpha$ (being indecomposable of length $\ge 2$) cannot embed in the increasing permutation $1^n$. Hence $\Ehat^{\alpha\oplus 1^m,\alpha\oplus 1^n}$ and $\Ehat^{1^m\oplus\alpha,1^n\oplus\alpha}$ both consist of the single rightmost suffix embedding of $1^m$ in $1^n$ together with all of $\alpha$, yielding $-\delta_{m,n}=\EZ(1^m,1^n)$ for all $1\le m\le n$. The case $m>n$ is vacuous (empty embedding sets), and $m=0<n$ follows from Proposition~\ref{prop:m0} below.
+
+For (b), Theorem~\ref{thm:master} gives $E_{m,m+1}(e)=B_{m,m+1}+eB_{m,m}=m-e$, which equals $B_{m,m+1}=m$ if and only if $e=0$.
+\end{proof}
+
+\begin{proposition}[Boundary case $m=0$]\label{prop:m0}
+Let $\alpha,\lambda$ be nonempty indecomposable permutations with $\alpha\neq\lambda$ and $|\lambda|\ge 2$, and let $e=\EZ(\alpha,\lambda)$. For all $n\ge 1$,
+\[
+\EZ(\alpha,\alpha\oplus\lambda^n) = \EZ(\alpha,\lambda^n\oplus\alpha) = -e^n.
+\]
+\end{proposition}
+
+\begin{proof}
+By Lemmas~\ref{lem:no-adj} and~\ref{lem:block-contain}, $\Ehat^{\alpha,\alpha\oplus\lambda^n}$ is the disjoint union of the full block $\pi_0=\alpha$ and one copy of $\Ehat^{\alpha,\lambda}$ inside each $I_j$ ($1\le j\le n$). Thus $z=z_0\sqcup z_1\sqcup\cdots\sqcup z_n$ is a hitting set if and only if $z_0\neq\emptyset$ and each $z_j$ hits $\Ehat^{\alpha,\lambda}$. By Theorem~\ref{thm:duality} and~\eqref{eq:block-weights}, the alternating sum factors as $(-1)\cdot e^n=-e^n$. The right-append case is identical.
+\end{proof}
+
+\subsection{Two-Sided Sandwich Master Identity}
+
+\begin{theorem}[Two-sided sandwich master identity]\label{thm:sandwich}
+Let $\alpha,\beta,\lambda$ be nonempty indecomposable permutations with $\alpha,\beta\neq\lambda$ and $|\lambda|\ge 2$. Set $e_L:=\EZ(\alpha,\lambda)$ and $e_R:=\EZ(\beta,\lambda)$. For all integers $1\le m\le n$,
+\begin{equation}\label{eq:sandwich}
+\EZ(\alpha\oplus\lambda^m\oplus\beta,\alpha\oplus\lambda^n\oplus\beta)
+= S_{m,n}(e_L,e_R)
+= \sum_{\substack{k,r\ge 0\\ k+r\le n-m}} e_L^k e_R^r (-1)^{n-k-r-m+1}\binom{n-k-r-1}{m-1}.
+\end{equation}
+In particular, if $e_L=e_R=0$, then $\EZ(\alpha\oplus\lambda^m\oplus\beta,\alpha\oplus\lambda^n\oplus\beta)=\EZ(\lambda^m,\lambda^n)$.
+\end{theorem}
+
+\begin{proof}
+Write $\pi=\pi_0\oplus\pi_1\oplus\cdots\oplus\pi_n\oplus\pi_{n+1}$ ($\pi_0=\alpha$, $\pi_{n+1}=\beta$, $\pi_j=\lambda$ for $1\le j\le n$) and $z=z_0\sqcup z_1\sqcup\cdots\sqcup z_n\sqcup z_{n+1}$. Say $z_j$ hits $\mathcal{L}$ (resp.\ $\mathcal{R}$) if it meets every support in $\Ehat^{\alpha,\lambda}$ (resp.\ $\Ehat^{\beta,\lambda}$) placed in $I_j$. Notice that $\sum_{z_j\text{ hits }\mathcal{L}}(-1)^{|z_j|}=e_L$, $\sum_{z_j\text{ hits }\mathcal{R}}(-1)^{|z_j|}=e_R$, and $\sum_{z_j\subseteq I_j}(-1)^{|z_j|}=0$ (independently of any overlap between $\mathcal{L}$ and $\mathcal{R}$!).
+
+By Proposition~\ref{prop:ehat-decomp}(c) and Theorem~\ref{thm:duality}, we split into four cases according to whether $z_0$ and $z_{n+1}$ are empty or nonempty:
+\begin{enumerate}
+\item $z_0=\emptyset$, $z_{n+1}=\emptyset$: reduces directly to Theorem~\ref{thm:base}, giving $B_{m,n}$.
+\item $z_0\neq\emptyset$, $z_{n+1}=\emptyset$: reduces directly to Case~2 of Theorem~\ref{thm:master}, giving $\sum_{k=1}^{n-m} e_L^k B_{m,n-k}$.
+\item $z_0=\emptyset$, $z_{n+1}\neq\emptyset$: reduces directly to Case~2 of the right-append proof in Theorem~\ref{thm:master}, giving $\sum_{r=1}^{n-m} e_R^r B_{m,n-r}$.
+\item $z_0\neq\emptyset$, $z_{n+1}\neq\emptyset$: the outer blocks contribute $(-1)(-1)=+1$. Define
+\[
+p(z):=\min(\{j\in [n]:z_j\text{ fails }\mathcal{L}\}\cup\{n+1\})-1\in\{0,\dots,n\},
+\]
+\[
+q(z):=n-\max(\{j\in [n]:z_j\text{ fails }\mathcal{R}\}\cup\{0\})\in\{0,\dots,n\}.
+\]
+So $z_1,\dots,z_p$ hit $\mathcal{L}$ (and $z_{p+1}$ fails $\mathcal{L}$ if $p<n$), while $z_{n-q+1},\dots,z_n$ hit $\mathcal{R}$ (and $z_{n-q}$ fails $\mathcal{R}$ if $q<n$). An $m$-tuple $\mathbf{g}=(g_1,\dots,g_m)$ is already hit by the left prefix whenever $g_1\le p+1$, and already hit by the right suffix whenever $g_m\ge n-q$. Hence the remaining constraint on $(z_1,\dots,z_n)$ is that every $m$-tuple $\mathbf{g}$ contained in the middle interval $M:=\{p+2,\dots,n-q-1\}$ must contain at least one nonempty $z_{g_i}$.
+
+We distinguish whether $|M|=n-p-q-2$ is at least $m$ or strictly less than $m$:
+\begin{itemize}
+\item If $p+q\le n-m-2$: set $k=p+1\ge 1$ and $r=q+1\ge 1$, so $k+r\le n-m$ and $M=\{k+1,\dots,n-r\}$ has size $n-k-r\ge m$. The three sets $\{1,\dots,k\}$, $M$, and $\{n-r+1,\dots,n\}$ are pairwise disjoint, and the left condition constrains only $\mathcal{L}$-membership on $\{1,\dots,k\}$ (contributing $e_L^{k-1}(-e_L)=-e_L^k$, summing freely over $\mathcal{R}$), the right condition constrains only $\mathcal{R}$-membership on $\{n-r+1,\dots,n\}$ (contributing $e_R^{r-1}(-e_R)=-e_R^r$, summing freely over $\mathcal{L}$), and the middle interval contributes $B_{m,n-k-r}$. Multiplying gives $(-e_L^k)(-e_R^r)B_{m,n-k-r}=e_L^k e_R^r B_{m,n-k-r}$.
+\item If $p+q\ge n-m-1$: the middle interval $M$ contains fewer than $m$ elements, so no further constraint applies to any $z_j$ beyond the defining conditions of $(p(z),q(z))$. We claim the total contribution of all such $(z_1,\dots,z_n)$ vanishes identically. Indeed, partition by $p=p(z)$:
+  \begin{itemize}
+  \item For the combined event $p(z)\ge n-m$: this constrains only $\mathcal{L}$-membership on $\{1,\dots,n-m\}$ and places no restriction whatsoever on $z_n$ (since $m\ge 1$ implies $n\ge n-m+1$). Summing over $z_n\subseteq I_n$ gives $\sum_{z_n}(-1)^{|z_n|}=0$.
+  \item For each fixed $p\in\{0,\dots,n-m-1\}$: we need $q(z)\ge q_0:=n-m-1-p$. The condition $p(z)=p$ constrains only $z_1,\dots,z_{p+1}$, while $q(z)\ge q_0$ constrains only $z_{n-q_0+1},\dots,z_n$. Since $m\ge 1$, the index $j^*:=p+2$ satisfies
+  \[
+  p+1 < j^* = n-q_0-(m-1) \le n-q_0 < n-q_0+1,
+  \]
+  and $1\le j^*\le n$. Thus $z_{j^*}$ is completely unconstrained in both $\mathcal{L}$- and $\mathcal{R}$-membership, so summing over $z_{j^*}\subseteq I_{j^*}$ gives $\sum_{z_{j^*}}(-1)^{|z_{j^*}|}=0$.
+  \end{itemize}
+\end{itemize}
+Hence Case~4 equals $\sum_{k\ge 1,\,r\ge 1,\,k+r\le n-m} e_L^k e_R^r B_{m,n-k-r}$.
+\end{enumerate}
+Summing Cases~1 through~4 yields~\eqref{eq:sandwich}. Note that the overlap sum $\sum_{z_j\text{ hits }\mathcal{L}\cap\mathcal{R}}(-1)^{|z_j|}$ cancels out completely.
+\end{proof}
+
+\begin{remark}[Boundary cases $\alpha=\lambda$ or $\beta=\lambda$ in the sandwich identity]
+When $\alpha=\lambda$ (with $|\lambda|\ge 2$), $e_L=-1$, and by Theorem~\ref{thm:master} (right-appending $\beta$ first, or applying the hockey-stick identity to $\sum_{k=0}^{n-m}(-1)^k E_{m,n-k}(e_R)$), the identity~\eqref{eq:sandwich} still holds: $S_{m,n}(-1,e_R)=E_{m+1,n+1}(e_R)$ and $S_{m,n}(-1,-1)=B_{m+2,n+2}$.
+\end{remark}
+
+\subsection{Exact Recurrences and Ordinary Generating Functions}
+
+\begin{corollary}[Recurrences and ordinary generating functions]\label{cor:ogf}
+For all integers $m\ge 1$ and all $e,e_L,e_R\in\mathbb{Z}$:
+\begin{enumerate}
+\item[(a)] $E_{m,m}(e)=-1$ and $E_{m,n}(e)=e\,E_{m,n-1}(e)+B_{m,n}$ for all $n>m$.
+\item[(b)] $S_{m,m}(e_L,e_R)=-1$, $S_{m,n}(e_L,e_R)=e_L\,S_{m,n-1}(e_L,e_R)+E_{m,n}(e_R)$ for all $n>m$, and $S_{m,n}(e_L,e_R)=S_{m,n}(e_R,e_L)$.
+\item[(c)] As formal power series in $\mathbb{Z}[[t]]$ (and analytically for $|t|<\min(1,|e_L|^{-1},|e_R|^{-1})$ with $0^{-1}=+\infty$),
+\begin{align*}
+\sum_{n=m}^{\infty} B_{m,n}\,t^n &= \frac{-t^m}{(1+t)^m},\\
+\sum_{n=m}^{\infty} E_{m,n}(e)\,t^n &= \frac{-t^m}{(1-et)(1+t)^m},\\
+\sum_{n=m}^{\infty} S_{m,n}(e_L,e_R)\,t^n &= \frac{-t^m}{(1-e_Lt)(1-e_Rt)(1+t)^m}.
+\end{align*}
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Parts (a) and (b) follow immediately from separating the $k=0$ term from $k\ge 1$ in~\eqref{eq:def-E} and~\eqref{eq:def-S}, with symmetry clear from~\eqref{eq:def-S}. For (c), the negative binomial expansion gives
+\[
+\frac{-t^m}{(1+t)^m} = -t^m \sum_{d=0}^{\infty} \binom{m+d-1}{m-1}(-t)^d = \sum_{n=m}^{\infty} (-1)^{n-m+1}\binom{n-1}{m-1}t^n = \sum_{n=m}^{\infty} B_{m,n}\,t^n.
+\]
+Multiplying by $(1-et)^{-1}=\sum_{k\ge 0} e^k t^k$ yields $\sum_{n\ge m} E_{m,n}(e)t^n$ by Cauchy product, and multiplying further by $(1-e_Rt)^{-1}=\sum_{r\ge 0} e_R^r t^r$ yields $\sum_{n\ge m} S_{m,n}(e_L,e_R)t^n$.
+\end{proof}
+
+\section{Explicit Witnesses and Necessity of Indecomposability}
+
+Although Smith's conjecture concerns $e=0$, non-trivial covering pairs with $\EZ(\alpha,\lambda)=0$ (where $[\alpha,\lambda]$ is \emph{not} a single interval, so Proposition~\texttt{prop:prepend2} of~\cite{Smith2017} does not apply) exist already at $|\lambda|=4$. For instance, for $\alpha=21$ and $\lambda=2413$ (no adjacencies), $\Ehat^{21,2413}=\{2010,0410,0403\}$ covers all four positions of $2413$, yet $\EZ(21,2413)=0$ (verified directly in Section~\ref{app:verification}: there are $52$ covering pairs with $\EZ(\alpha,\lambda)=0$ for indecomposable $\alpha<\lambda$ with $|\alpha|\ge 2$ and $|\lambda|\le 5$). Theorem~\ref{thm:master} handles all such pairs uniformly without any single-interval assumption.
+
+Furthermore, we record two sharp contrasting examples verified exactly in Python (\texttt{scripts/verify\_zero\_float.py}):
+\begin{itemize}
+\item \textbf{Genuine indecomposable $|e|=2$ witness.} Take $\alpha=21$ and $\lambda=426153$ (both indecomposable). Here $\EZ(21,426153)=2$, and Theorem~\ref{thm:master} predicts at $(m,n)=(1,2)$:
+\begin{align*}
+\EZ(21\oplus 426153,\, 21\oplus 426153^2)
+&= \EZ(426153\oplus 21,\, 426153^2\oplus 21)\\
+&= E_{1,2}(2) = 1 - 2 = -1,
+\end{align*}
+matching direct evaluation exactly (and differing from $\EZ(426153,426153^2)=B_{1,2}=+1$).
+\item \textbf{Necessity of indecomposability of $\alpha$.} Take the \emph{decomposable} permutation $\alpha=12=1\oplus 1$ and the indecomposable $\lambda=351624$. Here $\EZ(12,351624)=2$, yet direct evaluation gives
+\[
+\EZ(12\oplus 351624,\,12\oplus 351624^2)=0\neq -1=E_{1,2}(2).
+\]
+Thus indecomposability of $\alpha$ is essential in Theorem~\ref{thm:master} (since the two entries of $12$ can split across $\pi_0$ and $\pi_1$).
+\end{itemize}
+
+\appendix
+\section{Verification Architecture and Honest Scope Attribution}\label{app:verification}
+
+We separate strictly what is proved analytically, what is verified finitely by exact integer computation, what is cross-checked numerically, and what is machine-checked in Lean~4.36.0.
+
+\subsection{Exact Zero-Float Python Verification (\texttt{scripts/verify\_zero\_float.py})}
+The script uses only Python integers and the standard library; its AST contains zero \texttt{float} calls, zero floating-point literals, and zero true-division operators (see \texttt{tests/test\_smith\_ez.py}). Its deterministic certificate \texttt{certs/verification\_cert.json} verifies the exact finite domains listed in Table~\ref{tab:vf-checks}.
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l r l@{}}
+\toprule
+Check suite & Count & Exact domain verified \\
+\midrule
+Hitting-set duality vs.\ brute force & $125$ & $n\in\{0,\dots,4\}$ (all subsets size $\le 4$ for $n\le 3$) \\
+Smith's identity~\eqref{eq:smith-main} vs.\ direct $\mu$ & $6$ & Representative intervals up to length $8$ \\
+Base formula $\EZ(\lambda^m,\lambda^n)=B_{m,n}$ & $85$ & $\lambda=21$ ($n\le 7$) and $5$ perms ($n|\lambda|\le 15$) \\
+Left-prepend $\EZ(\alpha\oplus\lambda^m,\alpha\oplus\lambda^n)=E_{m,n}(e)$ & $1190$ & All indec.\ $\alpha\neq\lambda$, $|\alpha|,|\lambda|\le 4$, $|\alpha|+n|\lambda|\le 13$ \\
+Right-append $\EZ(\lambda^m\oplus\alpha,\lambda^n\oplus\alpha)=E_{m,n}(e)$ & $1190$ & Same domain as left-prepend \\
+Two-sided sandwich $S_{m,n}(e_L,e_R)$ & $48$ & $9$ triples $(\alpha,\lambda,\beta)$, $|\alpha|+n|\lambda|+|\beta|\le 16$ \\
+Edge case $\lambda=1$ ($|\alpha|\ge 2$ indec.) & $255$ & All indec.\ $2\le|\alpha|\le 4$, $1\le m\le n\le 5$ \\
+Edge case $m=0<n$ ($\EZ=-e^n$) & $20$ & Selected pairs, $|\alpha|+n|\lambda|\le 14$ \\
+Boundary $\alpha=\lambda$ ($e=-1$) & $15$ & $\lambda\in\{21,231,2413\}$, $(n+1)|\lambda|\le 14$ \\
+Exact OGF polynomial products in $\mathbb{Z}[t]$ & $210$ & $m\in\{1,\dots,5\}$, $e_L\in[-3,3]$, $e_R\in[-2,2]$, $\deg\le 20$ \\
+Covering $\EZ=0$ pairs (indec.\ $|\alpha|\ge 2$) & $52$ & All $|\alpha|<|\lambda|\le 5$ \\
+\bottomrule
+\end{tabular}
+\caption{Summary of exact finite checks performed by \texttt{scripts/verify\_zero\_float.py}.}
+\label{tab:vf-checks}
+\end{table}
+
+\subsection{High-Precision Numerical Cross-Check (\texttt{scripts/hp\_check.py})}
+As an independent numerical cross-check (which does \emph{not} constitute a proof of exactness), \texttt{scripts/hp\_check.py} evaluates the truncated series $\sum_{n=m}^{120} S_{m,n}(e_L,e_R)t^n$ at $t=1/10$ against $-t^m/((1-e_Lt)(1-e_Rt)(1+t)^m)$ at $60$-digit \texttt{mpmath} precision over $120$ triples $(m,e_L,e_R)\in\{1,\dots,4\}\times\{-2,\dots,3\}\times\{-2,\dots,2\}$, confirming error $<10^{-50}$ on every case.
+
+\subsection{Pure-\texttt{Init} Lean~4.36.0 Formalization (\texttt{lean/SmithEZ.lean})}
+The Lean~4.36.0 library builds with zero external dependencies (pure \texttt{Init}, no Mathlib), strict compiler option \texttt{-DwarningAsError=true}, zero \texttt{sorry}, and passes fresh kernel replay via \texttt{lake env leanchecker --fresh SmithEZ}. The audited declarations in \texttt{lean/AuditAxioms.lean} are listed verbatim in Table~\ref{tab:lean-audit}; every declaration depends only on a subset of the standard axioms $\{\texttt{propext},\,\texttt{Classical.choice},\,\texttt{Quot.sound}\}$. We state explicitly that Lean formalizes hitting-set duality, boundary-adjacency arithmetic, the exact cube/block-state reductions, all closed-form recurrences, sharpness equivalences, the hockey-stick shift, sandwich symmetry, and exact generating-function coefficient identities; the permutation-embedding block-splitting bijection (Proposition~\ref{prop:ehat-decomp}) and the two-sided vanishing argument for $p+q\ge n-m-1$ (Theorem~\ref{thm:sandwich}) are proved analytically in prose and checked finitely in Python.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}l l@{}}
+\toprule
+Audited declaration & Formalized statement \\
+\midrule
+\texttt{SmithEZ.no\_boundary\_adjacency\_iff} & Boundary step equals $1$ iff $A_{|A|}=|A|\wedge B_1=1$ \\
+\texttt{SmithEZ.B\_self}, \texttt{B\_succ}, \texttt{B\_pascal} & $B_{m,m}=-1$, $B_{m,m+1}=m$, $B_{m+1,n+1}=B_{m,n}-B_{m+1,n}$ \\
+\texttt{SmithEZ.hitting\_set\_duality} & Finite alternating covering sum $=$ hitting-set sum \\
+\texttt{SmithEZ.baseCubeSum\_eq\_B} & Base cube sum equals $B_{m,n}$ for all $1\le m\le n$ \\
+\texttt{SmithEZ.E\_zero\_eq\_B} & $E_{m,n}(0)=B_{m,n}$ for all $m,n$ \\
+\texttt{SmithEZ.E\_succ\_eq\_B\_iff} & $E_{m,m+1}(e)=B_{m,m+1}\iff e=0$ for all $m\ge 1$ \\
+\texttt{SmithEZ.E\_eq\_B\_all\_iff} & $(\forall n\ge m,\,E_{m,n}(e)=B_{m,n})\iff e=0$ \\
+\texttt{SmithEZ.E\_neg\_one\_eq\_B\_shift} & $E_{m,n}(-1)=B_{m+1,n+1}$ for all $1\le m\le n$ \\
+\texttt{SmithEZ.leftBlock\_sum\_eq\_E} & Exact left-prepend block-state sum equals $E_{m,n}(e)$ \\
+\texttt{SmithEZ.S\_zero\_left}, \texttt{S\_zero\_right} & $S_{m,n}(0,e_R)=E_{m,n}(e_R)$, $S_{m,n}(e_L,0)=E_{m,n}(e_L)$ \\
+\texttt{SmithEZ.S\_zero\_zero\_eq\_B} & $S_{m,n}(0,0)=B_{m,n}$ for all $m,n$ \\
+\texttt{SmithEZ.S\_comm} & $S_{m,n}(e_L,e_R)=S_{m,n}(e_R,e_L)$ for all $e_L,e_R,m,n$ \\
+\texttt{SmithEZ.ogf\_E\_coeff}, \texttt{ogf\_S\_coeff} & $(1-et)E_m=B_m$ and $(1-e_Lt)S_m=E_m$ \\
+\texttt{SmithEZ.ogf\_B\_coeff} & $(1+t)^m B_m(t)=-t^m$ at every degree $n$ \\
+\bottomrule
+\end{tabular}
+\caption{Verbatim declarations audited by \texttt{lean/AuditAxioms.lean} in Lean~4.36.0 (pure \texttt{Init}).}
+\label{tab:lean-audit}
+\end{table}
+
+\begin{sloppypar}
+\begin{thebibliography}{9}
+
+\bibitem{Smith2017}
+J.~P.\ Smith,
+\emph{A formula for the M\"obius function of the permutation poset based on a topological decomposition},
+Advances in Applied Mathematics \textbf{91} (2017), 98-114
+(\texttt{doi:10.1016/j.aam.2017.06.002}; preprint \texttt{arXiv:1506.04406v3}).
+
+\bibitem{SteTen2010}
+E.~Steingr\'{\i}msson and B.~E.\ Tenner,
+\emph{The M\"obius function of the permutation pattern poset},
+Journal of Combinatorics \textbf{1} (2010), no.~1, 39-52
+(\texttt{doi:10.4310/joc.2010.v1.n1.a3}).
+
+\bibitem{Smith2016fpsac}
+J.~P.\ Smith,
+\emph{A formula for the M\"obius function of the permutation poset based on a topological decomposition} (extended abstract),
+Discrete Mathematics \& Theoretical Computer Science, Proceedings of the 28th FPSAC (2016)
+(\texttt{doi:10.46298/dmtcs.6376}).
+
+\end{thebibliography}
+\end{sloppypar}
+
+\end{document}
