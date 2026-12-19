@@ -125,8 +125,6 @@
   "ogf_checks": 210,
   "ogf_one_param": 35,
   "ogf_two_param": 175,
-  "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
-  "python_version": "3.12.3",
   "right_checks": 1216,
   "sand_coinc_checks": 24,
   "sandwich_checks": 48,

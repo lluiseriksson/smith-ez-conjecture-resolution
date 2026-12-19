@@ -10,8 +10,6 @@ import hashlib
 import itertools
 import json
 import math
-import platform
-import sys
 from pathlib import Path
 
 
@@ -537,8 +535,6 @@ def verify_all() -> dict:
                 cov_by_size[key] = cov_by_size.get(key, 0) + 1
 
     cert = {
-        "python_version": sys.version.split()[0],
-        "platform": platform.platform(),
         "duality_tests": duality_tests,
         "smith_main_checks": smith_main_checks,
         "base_checks": base_checks,
