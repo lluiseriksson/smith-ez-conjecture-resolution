@@ -1,154 +1,41 @@
 {
-  "alpha_eq_lam_checks": 15,
+  "alpha_eq_lam_checks": 30,
   "base_checks": 85,
-  "covering_zero_e_len_le_4": [
-    {
-      "alpha": [
-        2,
-        1
-      ],
-      "ehat_size": 3,
-      "lam": [
-        2,
-        4,
-        1,
-        3
-      ]
-    },
-    {
-      "alpha": [
-        2,
-        1
-      ],
-      "ehat_size": 3,
-      "lam": [
-        2,
-        4,
-        3,
-        1
-      ]
-    },
-    {
-      "alpha": [
-        2,
-        1
-      ],
-      "ehat_size": 3,
-      "lam": [
-        3,
-        1,
-        4,
-        2
-      ]
-    },
-    {
-      "alpha": [
-        2,
-        1
-      ],
-      "ehat_size": 3,
-      "lam": [
-        3,
-        2,
-        4,
-        1
-      ]
-    },
-    {
-      "alpha": [
-        2,
-        1
-      ],
-      "ehat_size": 3,
-      "lam": [
-        4,
-        1,
-        3,
-        2
-      ]
-    },
-    {
-      "alpha": [
-        2,
-        1
-      ],
-      "ehat_size": 3,
-      "lam": [
-        4,
-        2,
-        1,
-        3
-      ]
-    }
+  "base_extra_perms": [
+    [
+      2,
+      3,
+      1
+    ],
+    [
+      3,
+      1,
+      2
+    ],
+    [
+      3,
+      2,
+      1
+    ],
+    [
+      2,
+      4,
+      1,
+      3
+    ],
+    [
+      3,
+      1,
+      4,
+      2
+    ]
   ],
+  "covering_zero_e_by_size": {
+    "2,4": 6,
+    "2,5": 16,
+    "3,5": 30
+  },
   "covering_zero_e_len_le_5_count": 52,
-  "covering_zero_e_len_le_5_first5": [
-    {
-      "alpha": [
-        2,
-        1
-      ],
-      "ehat_size": 3,
-      "lam": [
-        2,
-        4,
-        1,
-        3
-      ]
-    },
-    {
-      "alpha": [
-        2,
-        1
-      ],
-      "ehat_size": 3,
-      "lam": [
-        2,
-        4,
-        3,
-        1
-      ]
-    },
-    {
-      "alpha": [
-        2,
-        1
-      ],
-      "ehat_size": 3,
-      "lam": [
-        3,
-        1,
-        4,
-        2
-      ]
-    },
-    {
-      "alpha": [
-        2,
-        1
-      ],
-      "ehat_size": 3,
-      "lam": [
-        3,
-        2,
-        4,
-        1
-      ]
-    },
-    {
-      "alpha": [
-        2,
-        1
-      ],
-      "ehat_size": 3,
-      "lam": [
-        4,
-        1,
-        3,
-        2
-      ]
-    }
-  ],
   "duality_tests": 125,
   "e2_decomp_nonexample": {
     "alpha": [
@@ -156,6 +43,7 @@
       2
     ],
     "e": 2,
+    "ehat_big_size": 16,
     "formula_rhs": -1,
     "lam": [
       3,
@@ -174,6 +62,14 @@
       2,
       1
     ],
+    "covering_counts": {
+      "3": 2,
+      "4": 25,
+      "5": 40,
+      "6": 26,
+      "7": 8,
+      "8": 1
+    },
     "e": 2,
     "lam": [
       4,
@@ -187,15 +83,54 @@
     "lhs_right": -1,
     "m": 1,
     "n": 2,
-    "rhs": -1
+    "rhs": -1,
+    "supports_1based": [
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        3,
+        6
+      ],
+      [
+        5,
+        6
+      ]
+    ]
   },
   "lam1_checks": 255,
-  "left_checks": 1190,
-  "m0_checks": 20,
-  "nonzero_e_pairs_len_le_4": 2,
+  "left_checks": 1216,
+  "m0_checks": 27,
   "ogf_checks": 210,
-  "right_checks": 1190,
+  "ogf_one_param": 35,
+  "ogf_two_param": 175,
+  "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+  "python_version": "3.12.3",
+  "right_checks": 1216,
+  "sand_coinc_checks": 24,
   "sandwich_checks": 48,
+  "singleton_m0_checks": 6,
   "smith_main_checks": [
     {
       "ez": 0,
@@ -292,5 +227,25 @@
       ]
     }
   ],
-  "zero_e_pairs_len_le_4": 287
+  "witness_21_2413": {
+    "covering_counts": {
+      "2": 1,
+      "3": 1
+    },
+    "ez": 0,
+    "supports_1based": [
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        4
+      ]
+    ]
+  }
 }
